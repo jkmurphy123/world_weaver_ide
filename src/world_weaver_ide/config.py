@@ -104,6 +104,11 @@ def default_tools() -> dict[str, ToolSettings]:
             executable=default_world_weaver_executable(),
             working_directory=default_world_weaver_project_dir(),
         ),
+        "storycodex": ToolSettings(
+            label="StoryCodex",
+            executable=default_storycodex_executable(),
+            working_directory=default_storycodex_project_dir(),
+        ),
     }
 
 
@@ -115,6 +120,16 @@ def default_world_weaver_project_dir() -> str:
 def default_world_weaver_executable() -> str:
     local = Path("/home/ubuntu/projects/world_weaver/.venv/bin/newsroom")
     return str(local) if local.exists() else "newsroom"
+
+
+def default_storycodex_project_dir() -> str:
+    path = Path("/home/ubuntu/projects/storycodex")
+    return str(path) if path.exists() else ""
+
+
+def default_storycodex_executable() -> str:
+    local = Path("/home/ubuntu/projects/storycodex/.venv/bin/storycodex")
+    return str(local) if local.exists() else "storycodex"
 
 
 def default_world_roots() -> list[str]:

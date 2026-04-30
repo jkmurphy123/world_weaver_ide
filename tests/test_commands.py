@@ -33,11 +33,22 @@ class FakeRunner:
         )
 
 
+def find_node_by_id(nodes, node_id: str):
+    for node in nodes:
+        if node.id == node_id:
+            return node
+        match = find_node_by_id(node.children, node_id)
+        if match is not None:
+            return match
+    return None
+
+
 def test_load_command_catalog_from_repo_config():
     catalog = load_command_catalog(path=Path("/home/ubuntu/projects/world_weaver_ide/config/commands.json"))
     ids = [tool.id for tool in catalog.tools]
     assert "world_weaver" in ids
     assert "worldcodex" in ids
+    assert "storycodex" in ids
 
 
 def test_build_command_argv_generate_news():
@@ -52,8 +63,8 @@ def test_build_command_argv_generate_news():
         settings,
     )
 
-    assert argv == (
-        "newsroom",
+    assert argv[0].endswith("newsroom")
+    assert argv[1:] == (
         "generate-news",
         "--date",
         "2026-04-30",
@@ -90,9 +101,9 @@ def test_execute_command_uses_tool_cwd_and_returns_result():
     execution = execute_command(test_conn, values, settings, runner)
 
     assert execution.result.ok is True
-    assert runner.calls == [
-        ("newsroom", "test-llm-connection", "--model", "mock-world-architect-v1")
-    ]
+    assert len(runner.calls) == 1
+    assert runner.calls[0][0].endswith("newsroom")
+    assert runner.calls[0][1:] == ("test-llm-connection", "--model", "mock-world-architect-v1")
     assert runner.cwd_calls == ["/home/ubuntu/projects/world_weaver"]
 
 
@@ -108,10 +119,39 @@ def test_build_command_argv_handles_positional_and_current_world_binding():
     values["patch_file"] = "/tmp/demo_patch.json"
     argv = build_command_argv(patch_preview, values, settings)
 
-    assert argv == (
-        "world",
+    assert argv[0].endswith("world")
+    assert argv[1:] == (
         "patch",
         "preview",
         "titan-osa",
         "/tmp/demo_patch.json",
+    )
+
+
+def test_storycodex_command_argv_uses_world_binding_and_bool_flags():
+    catalog = load_command_catalog(path=Path("/home/ubuntu/projects/world_weaver_ide/config/commands.json"))
+    node = find_node_by_id(catalog.tools, "storycodex.propose_world_patch")
+    assert node is not None
+
+    settings = AppSettings()
+    settings.current_world = "titan-osa"
+    settings.tools["storycodex"].executable = "storycodex"
+
+    values = command_default_values(node, settings)
+    values["scene"] = 3
+    values["preview"] = True
+    argv = build_command_argv(node, values, settings)
+
+    assert argv == (
+        "storycodex",
+        "propose-world-patch",
+        "--root",
+        ".",
+        "--scene",
+        "3",
+        "--input",
+        "draft",
+        "--preview",
+        "--world",
+        "titan-osa",
     )

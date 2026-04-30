@@ -8,6 +8,7 @@ from typing import Any
 
 from .command_runner import CommandResult, Runner
 from .config import AppSettings
+from .tool_adapters import resolve_executable
 
 SUPPORTED_PARAM_TYPES = {"string", "int", "date", "bool", "select"}
 
@@ -353,6 +354,219 @@ def default_command_catalog() -> CommandCatalog:
                         },
                     ],
                 },
+                {
+                    "id": "storycodex",
+                    "label": "StoryCodex",
+                    "children": [
+                        {
+                            "id": "storycodex.setup",
+                            "label": "Setup",
+                            "children": [
+                                {
+                                    "id": "storycodex.init",
+                                    "label": "Init Workspace",
+                                    "description": "Initialize StoryCodex defaults and workspace files.",
+                                    "command": ["init"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                },
+                                {
+                                    "id": "storycodex.seed_apply",
+                                    "label": "Apply Seeds",
+                                    "description": "Merge defaults and seed inputs into resolved story inputs.",
+                                    "command": ["seed", "apply"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                },
+                                {
+                                    "id": "storycodex.world_export",
+                                    "label": "Export World Context",
+                                    "description": "Export WorldCodex story context into StoryCodex cache.",
+                                    "command": ["world", "export"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "context", "flag": "--context", "type": "string", "default": "story-context"},
+                                        {"name": "world", "flag": "--world", "type": "string", "source": "current_world"},
+                                        {"name": "location", "flag": "--location", "type": "string"},
+                                        {"name": "character", "flag": "--character", "type": "string"},
+                                        {"name": "faction", "flag": "--faction", "type": "string"},
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            "id": "storycodex.plan",
+                            "label": "Plan",
+                            "children": [
+                                {
+                                    "id": "storycodex.plan_spine",
+                                    "label": "Plan Spine",
+                                    "description": "Generate or refresh plot spine from story spec.",
+                                    "command": ["plan", "spine"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "model", "flag": "--model", "type": "string"},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                },
+                                {
+                                    "id": "storycodex.plan_scenes",
+                                    "label": "Plan Scenes",
+                                    "description": "Generate scenes index for all chapters or one chapter.",
+                                    "command": ["plan", "scenes"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "chapter", "flag": "--chapter", "type": "int"},
+                                        {"name": "model", "flag": "--model", "type": "string"},
+                                        {"name": "world", "flag": "--world", "type": "string", "source": "current_world"},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                },
+                                {
+                                    "id": "storycodex.plan_beats",
+                                    "label": "Plan Beats",
+                                    "description": "Generate scene beats for a selected scene id.",
+                                    "command": ["plan", "beats"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "scene", "flag": "--scene", "type": "int", "required": True},
+                                        {"name": "model", "flag": "--model", "type": "string"},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                },
+                                {
+                                    "id": "storycodex.build_context",
+                                    "label": "Build Context",
+                                    "description": "Build scene context packet from planned artifacts and world context.",
+                                    "command": ["build-context"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "scene", "flag": "--scene", "type": "int", "required": True},
+                                        {"name": "budget", "flag": "--budget", "type": "int", "default": 6500},
+                                        {
+                                            "name": "resolution",
+                                            "flag": "--resolution",
+                                            "type": "select",
+                                            "default": "auto",
+                                            "options": ["auto", "tiny", "medium", "full"],
+                                        },
+                                        {
+                                            "name": "include",
+                                            "flag": "--include",
+                                            "type": "select",
+                                            "default": "all",
+                                            "options": ["all", "ringA", "ringB", "ringC"],
+                                        },
+                                        {"name": "world", "flag": "--world", "type": "string", "source": "current_world"},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            "id": "storycodex.write",
+                            "label": "Write",
+                            "children": [
+                                {
+                                    "id": "storycodex.write_scene",
+                                    "label": "Write Scene",
+                                    "description": "Draft scene prose from the context packet.",
+                                    "command": ["write", "scene"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "scene", "flag": "--scene", "type": "int", "required": True},
+                                        {"name": "model", "flag": "--model", "type": "string"},
+                                        {
+                                            "name": "length",
+                                            "flag": "--length",
+                                            "type": "select",
+                                            "default": "medium",
+                                            "options": ["short", "medium", "long"],
+                                        },
+                                        {"name": "target_words", "flag": "--target-words", "type": "int"},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                },
+                                {
+                                    "id": "storycodex.write_diary",
+                                    "label": "Write Diary",
+                                    "description": "Draft a diary entry style scene output.",
+                                    "command": ["write", "diary"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "scene", "flag": "--scene", "type": "int", "required": True},
+                                        {"name": "model", "flag": "--model", "type": "string"},
+                                        {
+                                            "name": "length",
+                                            "flag": "--length",
+                                            "type": "select",
+                                            "default": "medium",
+                                            "options": ["short", "medium", "long"],
+                                        },
+                                        {"name": "target_words", "flag": "--target-words", "type": "int"},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            "id": "storycodex.check",
+                            "label": "Check",
+                            "children": [
+                                {
+                                    "id": "storycodex.check_continuity",
+                                    "label": "Check Continuity",
+                                    "description": "Validate scene continuity against beats and locks.",
+                                    "command": ["check", "continuity"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "scene", "flag": "--scene", "type": "int", "required": True},
+                                        {
+                                            "name": "input",
+                                            "flag": "--input",
+                                            "type": "select",
+                                            "default": "draft",
+                                            "options": ["draft", "final"],
+                                        },
+                                        {"name": "model", "flag": "--model", "type": "string"},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                }
+                            ],
+                        },
+                        {
+                            "id": "storycodex.world",
+                            "label": "World Updates",
+                            "children": [
+                                {
+                                    "id": "storycodex.propose_world_patch",
+                                    "label": "Propose World Patch",
+                                    "description": "Generate a worldcodex.patch.v1 proposal from a story scene.",
+                                    "command": ["propose-world-patch"],
+                                    "parameters": [
+                                        {"name": "root", "flag": "--root", "type": "string", "default": "."},
+                                        {"name": "scene", "flag": "--scene", "type": "int", "required": True},
+                                        {
+                                            "name": "input",
+                                            "flag": "--input",
+                                            "type": "select",
+                                            "default": "draft",
+                                            "options": ["draft", "final"],
+                                        },
+                                        {"name": "model", "flag": "--model", "type": "string"},
+                                        {"name": "preview", "flag": "--preview", "type": "bool"},
+                                        {"name": "world", "flag": "--world", "type": "string", "source": "current_world"},
+                                        {"name": "force", "flag": "--force", "type": "bool"},
+                                    ],
+                                }
+                            ],
+                        },
+                    ],
+                },
             ]
         }
     )
@@ -383,7 +597,8 @@ def build_command_argv(
     values: dict[str, Any],
     settings: AppSettings,
 ) -> tuple[str, ...]:
-    base = [settings.tool_executable(node.tool_id)] + list(node.command)
+    executable = resolve_executable(settings.tool_executable(node.tool_id))
+    base = [executable] + list(node.command)
     for parameter in node.parameters:
         value = values.get(parameter.name)
         if parameter.positional:

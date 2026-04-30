@@ -343,6 +343,484 @@
       ],
       "id": "worldcodex",
       "label": "WorldCodex"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "command": [
+                "init"
+              ],
+              "description": "Initialize StoryCodex defaults and workspace files.",
+              "id": "storycodex.init",
+              "label": "Init Workspace",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            },
+            {
+              "command": [
+                "seed",
+                "apply"
+              ],
+              "description": "Merge defaults and seed inputs into resolved story inputs.",
+              "id": "storycodex.seed_apply",
+              "label": "Apply Seeds",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            },
+            {
+              "command": [
+                "world",
+                "export"
+              ],
+              "description": "Export WorldCodex story context into StoryCodex cache.",
+              "id": "storycodex.world_export",
+              "label": "Export World Context",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "default": "story-context",
+                  "flag": "--context",
+                  "name": "context",
+                  "type": "string"
+                },
+                {
+                  "flag": "--world",
+                  "name": "world",
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "flag": "--location",
+                  "name": "location",
+                  "type": "string"
+                },
+                {
+                  "flag": "--character",
+                  "name": "character",
+                  "type": "string"
+                },
+                {
+                  "flag": "--faction",
+                  "name": "faction",
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "id": "storycodex.setup",
+          "label": "Setup"
+        },
+        {
+          "children": [
+            {
+              "command": [
+                "plan",
+                "spine"
+              ],
+              "description": "Generate or refresh plot spine from story spec.",
+              "id": "storycodex.plan_spine",
+              "label": "Plan Spine",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            },
+            {
+              "command": [
+                "plan",
+                "scenes"
+              ],
+              "description": "Generate scenes index for all chapters or one chapter.",
+              "id": "storycodex.plan_scenes",
+              "label": "Plan Scenes",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--chapter",
+                  "name": "chapter",
+                  "type": "int"
+                },
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                },
+                {
+                  "flag": "--world",
+                  "name": "world",
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            },
+            {
+              "command": [
+                "plan",
+                "beats"
+              ],
+              "description": "Generate scene beats for a selected scene id.",
+              "id": "storycodex.plan_beats",
+              "label": "Plan Beats",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--scene",
+                  "name": "scene",
+                  "required": true,
+                  "type": "int"
+                },
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            },
+            {
+              "command": [
+                "build-context"
+              ],
+              "description": "Build scene context packet from planned artifacts and world context.",
+              "id": "storycodex.build_context",
+              "label": "Build Context",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--scene",
+                  "name": "scene",
+                  "required": true,
+                  "type": "int"
+                },
+                {
+                  "default": 6500,
+                  "flag": "--budget",
+                  "name": "budget",
+                  "type": "int"
+                },
+                {
+                  "default": "auto",
+                  "flag": "--resolution",
+                  "name": "resolution",
+                  "options": [
+                    "auto",
+                    "tiny",
+                    "medium",
+                    "full"
+                  ],
+                  "type": "select"
+                },
+                {
+                  "default": "all",
+                  "flag": "--include",
+                  "name": "include",
+                  "options": [
+                    "all",
+                    "ringA",
+                    "ringB",
+                    "ringC"
+                  ],
+                  "type": "select"
+                },
+                {
+                  "flag": "--world",
+                  "name": "world",
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            }
+          ],
+          "id": "storycodex.plan",
+          "label": "Plan"
+        },
+        {
+          "children": [
+            {
+              "command": [
+                "write",
+                "scene"
+              ],
+              "description": "Draft scene prose from the context packet.",
+              "id": "storycodex.write_scene",
+              "label": "Write Scene",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--scene",
+                  "name": "scene",
+                  "required": true,
+                  "type": "int"
+                },
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                },
+                {
+                  "default": "medium",
+                  "flag": "--length",
+                  "name": "length",
+                  "options": [
+                    "short",
+                    "medium",
+                    "long"
+                  ],
+                  "type": "select"
+                },
+                {
+                  "flag": "--target-words",
+                  "name": "target_words",
+                  "type": "int"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            },
+            {
+              "command": [
+                "write",
+                "diary"
+              ],
+              "description": "Draft a diary entry style scene output.",
+              "id": "storycodex.write_diary",
+              "label": "Write Diary",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--scene",
+                  "name": "scene",
+                  "required": true,
+                  "type": "int"
+                },
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                },
+                {
+                  "default": "medium",
+                  "flag": "--length",
+                  "name": "length",
+                  "options": [
+                    "short",
+                    "medium",
+                    "long"
+                  ],
+                  "type": "select"
+                },
+                {
+                  "flag": "--target-words",
+                  "name": "target_words",
+                  "type": "int"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            }
+          ],
+          "id": "storycodex.write",
+          "label": "Write"
+        },
+        {
+          "children": [
+            {
+              "command": [
+                "check",
+                "continuity"
+              ],
+              "description": "Validate scene continuity against beats and locks.",
+              "id": "storycodex.check_continuity",
+              "label": "Check Continuity",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--scene",
+                  "name": "scene",
+                  "required": true,
+                  "type": "int"
+                },
+                {
+                  "default": "draft",
+                  "flag": "--input",
+                  "name": "input",
+                  "options": [
+                    "draft",
+                    "final"
+                  ],
+                  "type": "select"
+                },
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            }
+          ],
+          "id": "storycodex.check",
+          "label": "Check"
+        },
+        {
+          "children": [
+            {
+              "command": [
+                "propose-world-patch"
+              ],
+              "description": "Generate a worldcodex.patch.v1 proposal from a story scene.",
+              "id": "storycodex.propose_world_patch",
+              "label": "Propose World Patch",
+              "parameters": [
+                {
+                  "default": ".",
+                  "flag": "--root",
+                  "name": "root",
+                  "type": "string"
+                },
+                {
+                  "flag": "--scene",
+                  "name": "scene",
+                  "required": true,
+                  "type": "int"
+                },
+                {
+                  "default": "draft",
+                  "flag": "--input",
+                  "name": "input",
+                  "options": [
+                    "draft",
+                    "final"
+                  ],
+                  "type": "select"
+                },
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                },
+                {
+                  "flag": "--preview",
+                  "name": "preview",
+                  "type": "bool"
+                },
+                {
+                  "flag": "--world",
+                  "name": "world",
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "flag": "--force",
+                  "name": "force",
+                  "type": "bool"
+                }
+              ]
+            }
+          ],
+          "id": "storycodex.world",
+          "label": "World Updates"
+        }
+      ],
+      "id": "storycodex",
+      "label": "StoryCodex"
     }
   ]
 }
