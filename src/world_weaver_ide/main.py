@@ -76,7 +76,7 @@ def render_layout(
         with ui.row().classes("w-full grow gap-0 overflow-hidden"):
             def select_command(node: CommandNode) -> None:
                 selected_command["node"] = node
-                selected_command["values"] = command_default_values(node)
+                selected_command["values"] = command_default_values(node, settings)
                 render_right_panel()
 
             left_panel(tools, on_select=select_command)

@@ -115,6 +115,234 @@
       ],
       "id": "world_weaver",
       "label": "WorldWeaver"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "command": [
+                "init"
+              ],
+              "description": "Initialize a new world folder.",
+              "id": "worldcodex.init",
+              "label": "Create World",
+              "parameters": [
+                {
+                  "flag": "",
+                  "name": "world",
+                  "positional": true,
+                  "required": true,
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "flag": "--title",
+                  "name": "title",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "command": [
+                "validate"
+              ],
+              "description": "Run world structure and schema checks.",
+              "id": "worldcodex.validate",
+              "label": "Validate World",
+              "parameters": [
+                {
+                  "flag": "",
+                  "name": "world",
+                  "positional": true,
+                  "required": true,
+                  "source": "current_world",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "command": [
+                "build"
+              ],
+              "description": "Rebuild graph and indexes for a world.",
+              "id": "worldcodex.build",
+              "label": "Build Index",
+              "parameters": [
+                {
+                  "flag": "",
+                  "name": "world",
+                  "positional": true,
+                  "required": true,
+                  "source": "current_world",
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "id": "worldcodex.worlds",
+          "label": "Worlds"
+        },
+        {
+          "children": [
+            {
+              "command": [
+                "export"
+              ],
+              "description": "Export world context for StoryCodex.",
+              "id": "worldcodex.export_story",
+              "label": "Export Story Context",
+              "parameters": [
+                {
+                  "flag": "",
+                  "name": "world",
+                  "positional": true,
+                  "required": true,
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "default": "story-context",
+                  "flag": "",
+                  "name": "context",
+                  "positional": true,
+                  "required": true,
+                  "type": "string"
+                },
+                {
+                  "flag": "--character",
+                  "name": "character",
+                  "type": "string"
+                },
+                {
+                  "flag": "--location",
+                  "name": "location",
+                  "type": "string"
+                },
+                {
+                  "flag": "--faction",
+                  "name": "faction",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "command": [
+                "export"
+              ],
+              "description": "Export world context for WorldWeaver newsroom.",
+              "id": "worldcodex.export_news",
+              "label": "Export News Context",
+              "parameters": [
+                {
+                  "flag": "",
+                  "name": "world",
+                  "positional": true,
+                  "required": true,
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "default": "news-context",
+                  "flag": "",
+                  "name": "context",
+                  "positional": true,
+                  "required": true,
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "id": "worldcodex.exports",
+          "label": "Exports"
+        },
+        {
+          "children": [
+            {
+              "command": [
+                "patch",
+                "validate"
+              ],
+              "description": "Validate a worldcodex.patch.v1 file against the target world.",
+              "id": "worldcodex.patch_validate",
+              "label": "Validate Patch",
+              "parameters": [
+                {
+                  "flag": "",
+                  "name": "world",
+                  "positional": true,
+                  "required": true,
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "flag": "",
+                  "name": "patch_file",
+                  "positional": true,
+                  "required": true,
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "command": [
+                "patch",
+                "preview"
+              ],
+              "description": "Preview patch effects without applying canon changes.",
+              "id": "worldcodex.patch_preview",
+              "label": "Preview Patch",
+              "parameters": [
+                {
+                  "flag": "",
+                  "name": "world",
+                  "positional": true,
+                  "required": true,
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "flag": "",
+                  "name": "patch_file",
+                  "positional": true,
+                  "required": true,
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "command": [
+                "patch",
+                "apply"
+              ],
+              "description": "Apply a validated patch to the selected world.",
+              "id": "worldcodex.patch_apply",
+              "label": "Apply Patch",
+              "parameters": [
+                {
+                  "flag": "",
+                  "name": "world",
+                  "positional": true,
+                  "required": true,
+                  "source": "current_world",
+                  "type": "string"
+                },
+                {
+                  "flag": "",
+                  "name": "patch_file",
+                  "positional": true,
+                  "required": true,
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "id": "worldcodex.patches",
+          "label": "Patches"
+        }
+      ],
+      "id": "worldcodex",
+      "label": "WorldCodex"
     }
   ]
 }

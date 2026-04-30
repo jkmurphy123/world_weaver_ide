@@ -35,10 +35,9 @@ class FakeRunner:
 
 def test_load_command_catalog_from_repo_config():
     catalog = load_command_catalog(path=Path("/home/ubuntu/projects/world_weaver_ide/config/commands.json"))
-    tool = catalog.tools[0]
-    assert tool.id == "world_weaver"
-    assert tool.label == "WorldWeaver"
-    assert tool.children
+    ids = [tool.id for tool in catalog.tools]
+    assert "world_weaver" in ids
+    assert "worldcodex" in ids
 
 
 def test_build_command_argv_generate_news():
@@ -95,3 +94,24 @@ def test_execute_command_uses_tool_cwd_and_returns_result():
         ("newsroom", "test-llm-connection", "--model", "mock-world-architect-v1")
     ]
     assert runner.cwd_calls == ["/home/ubuntu/projects/world_weaver"]
+
+
+def test_build_command_argv_handles_positional_and_current_world_binding():
+    catalog = load_command_catalog(path=Path("/home/ubuntu/projects/world_weaver_ide/config/commands.json"))
+    worldcodex = [tool for tool in catalog.tools if tool.id == "worldcodex"][0]
+    patch_preview = worldcodex.children[2].children[1]
+    settings = AppSettings()
+    settings.current_world = "titan-osa"
+    settings.tools["worldcodex"].executable = "world"
+
+    values = command_default_values(patch_preview, settings)
+    values["patch_file"] = "/tmp/demo_patch.json"
+    argv = build_command_argv(patch_preview, values, settings)
+
+    assert argv == (
+        "world",
+        "patch",
+        "preview",
+        "titan-osa",
+        "/tmp/demo_patch.json",
+    )

@@ -17,6 +17,8 @@ class CommandParameter:
     name: str
     flag: str
     type: str = "string"
+    positional: bool = False
+    source: str = ""
     required: bool = False
     default: Any = None
     options: list[str] = field(default_factory=list)
@@ -32,6 +34,8 @@ class CommandParameter:
             name=str(payload["name"]),
             flag=str(payload["flag"]),
             type=param_type,
+            positional=bool(payload.get("positional", False)),
+            source=str(payload.get("source", "")),
             required=bool(payload.get("required", False)),
             default=payload.get("default"),
             options=[str(item) for item in options] if isinstance(options, list) else [],
@@ -222,15 +226,144 @@ def default_command_catalog() -> CommandCatalog:
                             ],
                         },
                     ],
-                }
+                },
+                {
+                    "id": "worldcodex",
+                    "label": "WorldCodex",
+                    "children": [
+                        {
+                            "id": "worldcodex.worlds",
+                            "label": "Worlds",
+                            "children": [
+                                {
+                                    "id": "worldcodex.init",
+                                    "label": "Create World",
+                                    "description": "Initialize a new world folder.",
+                                    "command": ["init"],
+                                    "parameters": [
+                                        {
+                                            "name": "world",
+                                            "flag": "",
+                                            "type": "string",
+                                            "required": True,
+                                            "positional": True,
+                                            "source": "current_world",
+                                        },
+                                        {"name": "title", "flag": "--title", "type": "string", "required": False},
+                                    ],
+                                },
+                                {
+                                    "id": "worldcodex.validate",
+                                    "label": "Validate World",
+                                    "description": "Run world structure and schema checks.",
+                                    "command": ["validate"],
+                                    "parameters": [
+                                        {
+                                            "name": "world",
+                                            "flag": "",
+                                            "type": "string",
+                                            "required": True,
+                                            "positional": True,
+                                            "source": "current_world",
+                                        }
+                                    ],
+                                },
+                                {
+                                    "id": "worldcodex.build",
+                                    "label": "Build Index",
+                                    "description": "Rebuild graph and indexes for a world.",
+                                    "command": ["build"],
+                                    "parameters": [
+                                        {
+                                            "name": "world",
+                                            "flag": "",
+                                            "type": "string",
+                                            "required": True,
+                                            "positional": True,
+                                            "source": "current_world",
+                                        }
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            "id": "worldcodex.exports",
+                            "label": "Exports",
+                            "children": [
+                                {
+                                    "id": "worldcodex.export_story",
+                                    "label": "Export Story Context",
+                                    "description": "Export world context for StoryCodex.",
+                                    "command": ["export"],
+                                    "parameters": [
+                                        {"name": "world", "flag": "", "type": "string", "required": True, "positional": True, "source": "current_world"},
+                                        {"name": "context", "flag": "", "type": "string", "required": True, "positional": True, "default": "story-context"},
+                                        {"name": "character", "flag": "--character", "type": "string"},
+                                        {"name": "location", "flag": "--location", "type": "string"},
+                                        {"name": "faction", "flag": "--faction", "type": "string"},
+                                    ],
+                                },
+                                {
+                                    "id": "worldcodex.export_news",
+                                    "label": "Export News Context",
+                                    "description": "Export world context for WorldWeaver newsroom.",
+                                    "command": ["export"],
+                                    "parameters": [
+                                        {"name": "world", "flag": "", "type": "string", "required": True, "positional": True, "source": "current_world"},
+                                        {"name": "context", "flag": "", "type": "string", "required": True, "positional": True, "default": "news-context"}
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            "id": "worldcodex.patches",
+                            "label": "Patches",
+                            "children": [
+                                {
+                                    "id": "worldcodex.patch_validate",
+                                    "label": "Validate Patch",
+                                    "description": "Validate a worldcodex.patch.v1 file against the target world.",
+                                    "command": ["patch", "validate"],
+                                    "parameters": [
+                                        {"name": "world", "flag": "", "type": "string", "required": True, "positional": True, "source": "current_world"},
+                                        {"name": "patch_file", "flag": "", "type": "string", "required": True, "positional": True},
+                                    ],
+                                },
+                                {
+                                    "id": "worldcodex.patch_preview",
+                                    "label": "Preview Patch",
+                                    "description": "Preview patch effects without applying canon changes.",
+                                    "command": ["patch", "preview"],
+                                    "parameters": [
+                                        {"name": "world", "flag": "", "type": "string", "required": True, "positional": True, "source": "current_world"},
+                                        {"name": "patch_file", "flag": "", "type": "string", "required": True, "positional": True},
+                                    ],
+                                },
+                                {
+                                    "id": "worldcodex.patch_apply",
+                                    "label": "Apply Patch",
+                                    "description": "Apply a validated patch to the selected world.",
+                                    "command": ["patch", "apply"],
+                                    "parameters": [
+                                        {"name": "world", "flag": "", "type": "string", "required": True, "positional": True, "source": "current_world"},
+                                        {"name": "patch_file", "flag": "", "type": "string", "required": True, "positional": True},
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
             ]
         }
     )
 
 
-def command_default_values(node: CommandNode) -> dict[str, Any]:
+def command_default_values(node: CommandNode, settings: AppSettings | None = None) -> dict[str, Any]:
     values: dict[str, Any] = {}
     for parameter in node.parameters:
+        if parameter.source == "current_world" and settings is not None:
+            values[parameter.name] = settings.current_world
+            continue
         if parameter.default is not None:
             values[parameter.name] = parameter.default
             continue
@@ -253,6 +386,14 @@ def build_command_argv(
     base = [settings.tool_executable(node.tool_id)] + list(node.command)
     for parameter in node.parameters:
         value = values.get(parameter.name)
+        if parameter.positional:
+            if value is None or str(value).strip() == "":
+                if parameter.required:
+                    raise ValueError(f"Missing required parameter: {parameter.name}")
+                continue
+            rendered = str(int(value)) if parameter.type == "int" else str(value)
+            base.append(rendered)
+            continue
         if parameter.type == "bool":
             if bool(value):
                 base.append(parameter.flag)
