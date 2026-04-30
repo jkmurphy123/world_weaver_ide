@@ -1,0 +1,34 @@
+{
+  "current_model": "gpt-4.1",
+  "current_provider": "openai",
+  "current_world": "",
+  "models_by_provider": {
+    "mock": [
+      "mock-world-architect-v1",
+      "mock-worldcodex-patch-v1"
+    ],
+    "openai": [
+      "gpt-4.1"
+    ]
+  },
+  "providers": [
+    "mock",
+    "openai"
+  ],
+  "tools": {
+    "world_weaver": {
+      "executable": "newsroom",
+      "label": "WorldWeaver",
+      "working_directory": "/home/ubuntu/projects/world_weaver"
+    },
+    "worldcodex": {
+      "executable": "world",
+      "label": "WorldCodex",
+      "working_directory": ""
+    }
+  },
+  "world_roots": [
+    "/home/ubuntu/projects/world_weaver_ide/worlds",
+    "/home/ubuntu/projects/worldcodex/worlds"
+  ]
+}

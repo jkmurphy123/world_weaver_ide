@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "world-weaver-ide"
+version = "0.1.0"
+description = "NiceGUI shell for WorldCodex-related authoring tools."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "nicegui>=1.4.35",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0.0",
+]
+
+[project.scripts]
+world-weaver-ide = "world_weaver_ide.main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
