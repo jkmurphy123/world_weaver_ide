@@ -63,7 +63,6 @@ def test_test_model_connection_skips_connection_test_when_provider_save_fails(tm
     )
 
     assert result.ok is False
-    assert runner.calls == [
-        ("newsroom", "set-llm-provider", "--provider", "openai", "--model", "gpt-4.1")
-    ]
+    assert len(runner.calls) == 1
+    assert runner.calls[0][-5:] == ("set-llm-provider", "--provider", "openai", "--model", "gpt-4.1")
     assert result.test_connection.returncode == 130

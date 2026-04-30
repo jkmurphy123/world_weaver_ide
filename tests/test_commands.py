@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+from collections.abc import Sequence
+from pathlib import Path
+
+from world_weaver_ide.command_runner import CommandResult
+from world_weaver_ide.commands import (
+    build_command_argv,
+    command_default_values,
+    execute_command,
+    load_command_catalog,
+)
+from world_weaver_ide.config import AppSettings
+
+
+class FakeRunner:
+    def __init__(self, returncode: int = 0, stdout: str = "", stderr: str = "") -> None:
+        self.returncode = returncode
+        self.stdout = stdout
+        self.stderr = stderr
+        self.calls: list[tuple[str, ...]] = []
+        self.cwd_calls: list[str | None] = []
+
+    def run(self, command: Sequence[str], *, timeout_seconds: int | None = None, cwd=None) -> CommandResult:
+        self.calls.append(tuple(command))
+        self.cwd_calls.append(str(cwd) if cwd else None)
+        return CommandResult(
+            command=tuple(command),
+            returncode=self.returncode,
+            stdout=self.stdout,
+            stderr=self.stderr,
+            duration_ms=1,
+        )
+
+
+def test_load_command_catalog_from_repo_config():
+    catalog = load_command_catalog(path=Path("/home/ubuntu/projects/world_weaver_ide/config/commands.json"))
+    tool = catalog.tools[0]
+    assert tool.id == "world_weaver"
+    assert tool.label == "WorldWeaver"
+    assert tool.children
+
+
+def test_build_command_argv_generate_news():
+    catalog = load_command_catalog(path=Path("/home/ubuntu/projects/world_weaver_ide/config/commands.json"))
+    generate_news = catalog.tools[0].children[0].children[0]
+    settings = AppSettings()
+    settings.tools["world_weaver"].executable = "newsroom"
+
+    argv = build_command_argv(
+        generate_news,
+        {"date": "2026-04-30", "body_words": 500},
+        settings,
+    )
+
+    assert argv == (
+        "newsroom",
+        "generate-news",
+        "--date",
+        "2026-04-30",
+        "--body-words",
+        "500",
+    )
+
+
+def test_build_command_argv_omits_false_bool_flag():
+    catalog = load_command_catalog(path=Path("/home/ubuntu/projects/world_weaver_ide/config/commands.json"))
+    update_world = catalog.tools[0].children[0].children[2]
+    settings = AppSettings()
+    settings.tools["world_weaver"].executable = "newsroom"
+
+    argv = build_command_argv(
+        update_world,
+        {"date": "2026-04-30", "apply": False},
+        settings,
+    )
+
+    assert "--apply" not in argv
+
+
+def test_execute_command_uses_tool_cwd_and_returns_result():
+    catalog = load_command_catalog(path=Path("/home/ubuntu/projects/world_weaver_ide/config/commands.json"))
+    test_conn = catalog.tools[0].children[1].children[1]
+    settings = AppSettings()
+    settings.tools["world_weaver"].executable = "newsroom"
+    settings.tools["world_weaver"].working_directory = "/home/ubuntu/projects/world_weaver"
+    runner = FakeRunner(returncode=0, stdout="OK")
+    values = command_default_values(test_conn)
+    values["model"] = "mock-world-architect-v1"
+
+    execution = execute_command(test_conn, values, settings, runner)
+
+    assert execution.result.ok is True
+    assert runner.calls == [
+        ("newsroom", "test-llm-connection", "--model", "mock-world-architect-v1")
+    ]
+    assert runner.cwd_calls == ["/home/ubuntu/projects/world_weaver"]

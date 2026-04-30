@@ -1,0 +1,120 @@
+{
+  "tools": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "command": [
+                "generate-news"
+              ],
+              "description": "Generate and store a daily story batch.",
+              "id": "world_weaver.generate_news",
+              "label": "Generate News",
+              "parameters": [
+                {
+                  "flag": "--date",
+                  "name": "date",
+                  "required": true,
+                  "type": "date"
+                },
+                {
+                  "flag": "--body-words",
+                  "name": "body_words",
+                  "type": "int"
+                }
+              ]
+            },
+            {
+              "command": [
+                "propose-world-patch"
+              ],
+              "description": "Generate a worldcodex.patch.v1 proposal from the story batch.",
+              "id": "world_weaver.propose_world_patch",
+              "label": "Propose World Patch",
+              "parameters": [
+                {
+                  "flag": "--date",
+                  "name": "date",
+                  "required": true,
+                  "type": "date"
+                }
+              ]
+            },
+            {
+              "command": [
+                "update-world"
+              ],
+              "description": "Validate and preview or apply a WorldCodex patch.",
+              "id": "world_weaver.update_world",
+              "label": "Update World",
+              "parameters": [
+                {
+                  "flag": "--date",
+                  "name": "date",
+                  "required": true,
+                  "type": "date"
+                },
+                {
+                  "flag": "--apply",
+                  "name": "apply",
+                  "type": "bool"
+                }
+              ]
+            }
+          ],
+          "id": "world_weaver.news",
+          "label": "News"
+        },
+        {
+          "children": [
+            {
+              "command": [
+                "set-llm-provider"
+              ],
+              "description": "Persist LLM provider + model in WorldWeaver .env.",
+              "id": "world_weaver.set_llm_provider",
+              "label": "Set LLM Provider",
+              "parameters": [
+                {
+                  "flag": "--provider",
+                  "name": "provider",
+                  "options": [
+                    "mock",
+                    "openai"
+                  ],
+                  "required": true,
+                  "type": "select"
+                },
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "command": [
+                "test-llm-connection"
+              ],
+              "description": "Validate provider/model connectivity.",
+              "id": "world_weaver.test_llm_connection",
+              "label": "Test LLM Connection",
+              "parameters": [
+                {
+                  "flag": "--model",
+                  "name": "model",
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "id": "world_weaver.llm",
+          "label": "LLM"
+        }
+      ],
+      "id": "world_weaver",
+      "label": "WorldWeaver"
+    }
+  ]
+}

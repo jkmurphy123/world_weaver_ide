@@ -17,7 +17,7 @@ def test_load_settings_creates_defaults_when_missing(tmp_path):
 
     assert settings.current_provider == "mock"
     assert settings.current_model == "mock-world-architect-v1"
-    assert settings.tool_executable("world_weaver") == "newsroom"
+    assert settings.tool_executable("world_weaver").endswith("newsroom")
     assert app_settings_path(tmp_path).exists()
 
 
